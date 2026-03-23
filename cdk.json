@@ -1,0 +1,11 @@
+{
+  "app": "npx ts-node bin/lambda-sample.ts",
+  "watch": {
+    "include": ["**/*.ts"],
+    "exclude": "cdk.out"
+  },
+  "context": {
+    "aws-cdk:enableDiffNoFail": "true",
+    "@aws-cdk/core:stackRelativeExports": "true"
+  }
+}
