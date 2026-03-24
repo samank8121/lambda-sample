@@ -9,19 +9,30 @@ import {
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import { ApiLambda, ApiLambdaProps } from "./constructs/api-lambda";
 import { ConfigPerStage, StageType } from "./config";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as sqs from "aws-cdk-lib/aws-sqs";
+import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
+import { EventLambda, EventLambdaProps } from "./constructs/event-lambda";
+import { InventoryQueueId, OrderCreatedTopicId, OrdersTableId } from "@/shared/constants";
 
 export interface AppContext {
   stage: StageType;
-  config: typeof ConfigPerStage[StageType];
+  config: (typeof ConfigPerStage)[StageType];
 }
 class AppFactory {
   constructor(
     private scope: Construct,
-    private ctx: AppContext
+    private ctx: AppContext,
   ) {}
 
-  lambda(id: string, props: Omit<ApiLambdaProps, "ctx">) {
+  apiLambda(id: string, props: Omit<ApiLambdaProps, "ctx">) {
     return new ApiLambda(this.scope, id, {
+      ...props,
+      ctx: this.ctx,
+    });
+  }
+  eventLambda(id: string, props: Omit<EventLambdaProps, "ctx">) {
+    return new EventLambda(this.scope, id, {
       ...props,
       ctx: this.ctx,
     });
@@ -29,29 +40,87 @@ class AppFactory {
 }
 
 export class MyAppStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props: cdk.StackProps & { stage: string }) {
+  constructor(
+    scope: Construct,
+    id: string,
+    props: cdk.StackProps & { stage: string },
+  ) {
     super(scope, id, props);
-    const tableNameSuffix = props.stage === 'prod' ? '' : `-${props.stage}`;
-    const ordersTable = new Table(this, "OrdersTable", {
+
+    const tableNameSuffix = props.stage === "prod" ? "" : `-${props.stage}`;
+
+    // -------------------------
+    // DynamoDB
+    // -------------------------
+    const ordersTable = new Table(this, OrdersTableId, {
       tableName: `Orders${tableNameSuffix}`,
       partitionKey: { name: "id", type: AttributeType.STRING },
       billingMode: BillingMode.PAY_PER_REQUEST,
     });
+
+    // -------------------------
+    // Context
+    // -------------------------
     const appContext: AppContext = {
       stage: props.stage as StageType,
       config: ConfigPerStage[props.stage as StageType],
     };
+
     const factory = new AppFactory(this, appContext);
-    const getOrdersLambda = factory.lambda("GetOrders", {
+
+    // -------------------------
+    // Event Infra (SNS + SQS)
+    // -------------------------
+    const topic = new sns.Topic(this, OrderCreatedTopicId, {
+      topicName: `order-created-${props.stage}`,
+    });
+
+    const inventoryQueue = new sqs.Queue(this, InventoryQueueId, {
+      queueName: `inventory-${props.stage}`,
+    });
+
+    // const analyticsQueue = new sqs.Queue(this, "AnalyticsQueue", {
+    //   queueName: `analytics-${props.stage}`,
+    // });
+
+    topic.addSubscription(new subs.SqsSubscription(inventoryQueue));
+    //topic.addSubscription(new subs.SqsSubscription(analyticsQueue));
+
+    // -------------------------
+    // Event Lambdas
+    // -------------------------
+    const inventoryLambda = factory.eventLambda("InventoryHandler", {
+      entry: "src/interfaces/events/inventory/handler.ts",
+      queue: inventoryQueue,
+    });
+
+    // const analyticsLambda = factory.eventLambda("AnalyticsHandler", {
+    //   entry: "src/interfaces/events/analytics/handler.ts",
+    //   queue: analyticsQueue,
+    // });
+    ordersTable.grantReadData(inventoryLambda);
+    // -------------------------
+    // API Lambdas
+    // -------------------------
+    const getOrdersLambda = factory.apiLambda("GetOrders", {
       entry: "src/interfaces/http/get-orders.ts",
       table: ordersTable,
     });
 
-    const createOrderLambda = factory.lambda("CreateOrder", {
+    const createOrderLambda = factory.apiLambda("CreateOrder", {
       entry: "src/interfaces/http/create-order.ts",
       table: ordersTable,
+      extraEnv: {
+        ORDER_CREATED_TOPIC_ARN: topic.topicArn,
+      },
     });
 
+    // allow publish
+    topic.grantPublish(createOrderLambda);
+
+    // -------------------------
+    // API Gateway
+    // -------------------------
     const api = new HttpApi(this, "OrdersApi", {
       corsPreflight: {
         allowOrigins: ["*"],

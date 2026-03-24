@@ -1,0 +1,23 @@
+import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
+import { EventBus, DomainEvent } from "@/application/ports/event-bus.port";
+import { inject, injectable } from "tsyringe";
+import { EventTopicMap } from "./event-topic-map";
+import { EVENT_TOPIC_MAP } from "@/shared/constants";
+
+@injectable()
+export class SNSEventBus implements EventBus {
+  constructor(
+    private readonly client: SNSClient,
+    @inject(EVENT_TOPIC_MAP) private readonly topicMap: EventTopicMap
+  ) {}
+
+  async publish(event: DomainEvent): Promise<void> {
+    const topicArn = this.topicMap.getTopicArn(event);
+    await this.client.send(
+      new PublishCommand({
+        TopicArn: topicArn,
+        Message: JSON.stringify(event),
+      })
+    );
+  }
+}

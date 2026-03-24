@@ -1,5 +1,6 @@
-export interface OrderCreatedEvent {
-  orderId: string;
-  items: { productId: string; quantity: number }[];
-  createdAt: Date;
-}
+import { DomainEvent } from "@/application/ports/event-bus.port";
+import { Order } from "@/domain/order";
+
+export type OrderCreatedEvent = DomainEvent<{
+  order: Order;
+}>;
