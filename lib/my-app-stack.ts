@@ -53,7 +53,7 @@ export class MyAppStack extends cdk.Stack {
     // DynamoDB
     // -------------------------
     const ordersTable = new Table(this, OrdersTableId, {
-      tableName: `Orders${tableNameSuffix}`,
+      tableName: `${OrdersTableId}${tableNameSuffix}`,
       partitionKey: { name: "id", type: AttributeType.STRING },
       billingMode: BillingMode.PAY_PER_REQUEST,
     });

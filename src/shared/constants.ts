@@ -1,6 +1,7 @@
 export const OrderCreatedEventType = 'OrderCreated';
 export const OrderCreatedTopicId = 'OrderCreatedTopic';
 export const OrdersTableId = 'OrdersTable';
+export const TestOrdersTableId = 'TestOrdersTable';
 export const InventoryQueueId = 'InventoryQueue';
 export const OrderTokens = {
   ORDER_REPOSITORY: Symbol('IOrderRepository'),
@@ -8,3 +9,4 @@ export const OrderTokens = {
   ORDER_CREATED_TOPIC_ARN: Symbol('ORDER_CREATED_TOPIC_ARN'),
 };
 export const EVENT_TOPIC_MAP = Symbol('EventTopicMap');
+export const DDB_DOCUMENT_CLIENT = Symbol("DynamoDBDocumentClient");
