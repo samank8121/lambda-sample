@@ -79,7 +79,7 @@ export async function setupInfra() {
   await snsClient.send(
     new SubscribeCommand({
       TopicArn: topic.TopicArn!,
-      Protocol: "sqs",
+      Protocol: SqsProtocol,
       Endpoint: queueArn,
     }),
   );
@@ -88,9 +88,9 @@ export async function setupInfra() {
   await dynamoClient.send(
     new CreateTableCommand({
       TableName: process.env.TABLE_NAME!,
-      BillingMode: "PAY_PER_REQUEST",
-      AttributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
-      KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+      BillingMode: BillingMode.PAY_PER_REQUEST,
+      AttributeDefinitions: [{ AttributeName: "id", AttributeType: AttributeType.STRING }],
+      KeySchema: [{ AttributeName: "id", KeyType: KeyType.HASH }],
     }),
   );
 

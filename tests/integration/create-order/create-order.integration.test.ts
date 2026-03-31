@@ -8,15 +8,13 @@ import { TestOrdersTableId } from "@/shared/constants";
 import { getContainer } from "@/shared/container";
 
 describe("Create Order Flow", () => {
-  let queueUrl: string;
-
   beforeAll(async () => { 
     process.env.TABLE_NAME = TestOrdersTableId;
     const infra = await setupInfra();
     process.env.ORDER_CREATED_TOPIC_ARN = infra.topicArn;
 
 
-    queueUrl = infra.queueUrl;
+    process.env.QUEUE_URL = infra.queueUrl;
     getContainer();
   });
 
@@ -37,7 +35,7 @@ describe("Create Order Flow", () => {
     // 3. Check SQS (SNS → SQS worked)
     const messages = await sqsClient.send(
       new ReceiveMessageCommand({
-        QueueUrl: queueUrl,
+        QueueUrl: process.env.QUEUE_URL!,
         WaitTimeSeconds: 2,
       })
     );
