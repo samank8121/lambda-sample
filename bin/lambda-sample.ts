@@ -1,5 +1,4 @@
-#!/usr/bin/env node
-import "source-map-support/register";
+//import "source-map-support/register";
 import * as cdk from "aws-cdk-lib";
 import { MyAppStack } from "../lib/my-app-stack";
 

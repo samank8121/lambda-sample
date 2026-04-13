@@ -1,4 +1,6 @@
 /node_modules
+/aws
+awscliv2.*
 /.pnp
 .pnp.*
 .yarn/*

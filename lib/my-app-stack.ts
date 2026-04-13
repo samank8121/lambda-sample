@@ -1,6 +1,6 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
-import { Table, AttributeType, BillingMode } from "aws-cdk-lib/aws-dynamodb";
+import { AttributeType, Billing, TableV2 } from "aws-cdk-lib/aws-dynamodb";
 import {
   HttpApi,
   HttpMethod,
@@ -47,15 +47,15 @@ export class MyAppStack extends cdk.Stack {
   ) {
     super(scope, id, props);
 
-    const tableNameSuffix = props.stage === "prod" ? "" : `-${props.stage}`;
+    const suffix = props.stage === "prod" ? "" : `-${props.stage}`;
 
     // -------------------------
     // DynamoDB
     // -------------------------
-    const ordersTable = new Table(this, OrdersTableId, {
-      tableName: `Orders${tableNameSuffix}`,
+    const ordersTable = new TableV2(this, OrdersTableId, {
+      tableName: `${OrdersTableId}${suffix}`,
       partitionKey: { name: "id", type: AttributeType.STRING },
-      billingMode: BillingMode.PAY_PER_REQUEST,
+      billing: Billing.onDemand(),
     });
 
     // -------------------------
@@ -72,15 +72,15 @@ export class MyAppStack extends cdk.Stack {
     // Event Infra (SNS + SQS)
     // -------------------------
     const topic = new sns.Topic(this, OrderCreatedTopicId, {
-      topicName: `order-created-${props.stage}`,
+      topicName: `${OrderCreatedTopicId}${suffix}`,
     });
 
     const inventoryQueue = new sqs.Queue(this, InventoryQueueId, {
-      queueName: `inventory-${props.stage}`,
+      queueName: `${InventoryQueueId}${suffix}`,
     });
 
     // const analyticsQueue = new sqs.Queue(this, "AnalyticsQueue", {
-    //   queueName: `analytics-${props.stage}`,
+    //   queueName: `analytics${suffix}`,
     // });
 
     topic.addSubscription(new subs.SqsSubscription(inventoryQueue));
@@ -92,6 +92,9 @@ export class MyAppStack extends cdk.Stack {
     const inventoryLambda = factory.eventLambda("InventoryHandler", {
       entry: "src/interfaces/events/inventory/handler.ts",
       queue: inventoryQueue,
+      extraEnv: {
+        QUEUE_URL: inventoryQueue.queueUrl,
+      },
     });
 
     // const analyticsLambda = factory.eventLambda("AnalyticsHandler", {

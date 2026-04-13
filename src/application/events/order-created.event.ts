@@ -1,8 +1,8 @@
+import { DomainEvent } from "@/domain/events/domain-event";
 import { Order } from "@/domain/order";
-import { DomainEvent } from "@/application/ports/event-bus.port";
 import { OrderCreatedEventType } from "@/shared/constants";
 
-export class OrderCreatedEvent implements DomainEvent<{
+export class OrderCreatedIntegrationEvent implements DomainEvent<{
   order: Order;
 }> {
   id: string;
