@@ -2,12 +2,13 @@ import { injectable, inject } from 'tsyringe';
 import { IOrderRepository } from '@/application/ports/order-repository.port';
 import { Order } from '@/domain/order';
 import { EventBus } from '@/application/ports/event-bus.port';
-import { OrderCreatedEvent } from '@/application/events/order-created.event';
+import { OrderCreatedIntegrationEvent } from '@/application/events/order-created.event';
 import { OrderTokens } from '@/shared/constants';
+import { OrdetItemType } from '@/domain/order-item';
 
 export interface CreateOrderInput {
   customerId: string;
-  total: number;
+  items: OrdetItemType[];
 }
 
 @injectable()
@@ -18,18 +19,10 @@ export class CreateOrderUseCase {
   ) {}
 
   async execute(input: CreateOrderInput): Promise<Order> {
-    const order: Order = {
-      id: crypto.randomUUID(),
-      customerId: input.customerId,
-      total: input.total,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-
+    const order = Order.create(input.customerId, input.items);
     await this.orderRepository.save(order);
 
-    await this.orderEventBus.publish(new OrderCreatedEvent(order));
-
+    await this.orderEventBus.publish(new OrderCreatedIntegrationEvent(order));
     return order;
   }
 }

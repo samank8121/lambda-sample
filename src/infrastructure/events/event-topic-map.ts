@@ -1,4 +1,4 @@
-import { DomainEvent } from "@/application/ports/event-bus.port";
+import { DomainEvent } from "@/domain/events/domain-event";
 import { OrderCreatedEventType } from "@/shared/constants";
 
 export interface EventTopicMap {

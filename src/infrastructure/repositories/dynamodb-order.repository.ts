@@ -1,4 +1,3 @@
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
   ScanCommand,
@@ -22,10 +21,15 @@ export class DynamoDBOrderRepository implements IOrderRepository {
   }
 
   async save(order: Order): Promise<void> {
+    const orderData = {
+      ...order,
+      items: order.items.map(item => JSON.stringify(item)),
+    };
+
     await this.client.send(
       new PutCommand({
         TableName: process.env.TABLE_NAME!,
-        Item: order,
+        Item: orderData,
       }),
     );
   }

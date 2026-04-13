@@ -14,6 +14,7 @@ import {
 } from "@aws-sdk/client-dynamodb";
 
 import { snsClient, sqsClient, dynamoClient } from "@/shared/aws-clients";
+import { AttributeType, BillingMode, KeyType, SqsProtocol } from "@/shared/aws-types";
 import {
   InventoryQueueId,
   OrderCreatedTopicId,
@@ -52,9 +53,6 @@ export async function setupInfra() {
     queueUrl = existingQueue.QueueUrl!;
     await sqsClient.send(new DeleteQueueCommand({ QueueUrl: queueUrl }));
   } catch {}
-
-  // Delete SNS topic if exists (we need ARN → so recreate blindly later)
-  // NOTE: SNS doesn’t allow lookup by name easily → safe to ignore cleanup
 
 
   const topic = await snsClient.send(

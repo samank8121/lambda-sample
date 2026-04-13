@@ -18,11 +18,11 @@ describe("Create Order Flow", () => {
     getContainer();
   });
 
-  it("should complete full flow", async () => {
+  it("create order with valid input", async () => {
    
     // 1. Call API
     await createOrder({
-      body: JSON.stringify({ customerId: "saman",  total: 1995, }),
+      body: JSON.stringify({ customerId: "saman",  items: [{ productId: "prod-1", quantity: 2, price: 10 }] }),
     } as any, {} as any, {} as any);
 
     // 2. Check DynamoDB
@@ -39,7 +39,6 @@ describe("Create Order Flow", () => {
         WaitTimeSeconds: 2,
       })
     );
-    console.log("Received messages from SQS:", messages.Messages);
     expect(messages.Messages?.length).toBeGreaterThan(0);
   });
 });
