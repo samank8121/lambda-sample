@@ -4,11 +4,11 @@ import { Order } from '@/domain/order';
 import { EventBus } from '@/application/ports/event-bus.port';
 import { OrderCreatedIntegrationEvent } from '@/application/events/order-created.event';
 import { OrderTokens } from '@/shared/constants';
-import { OrdetItemType } from '@/domain/order-item';
+import { OrderItemDTO } from '@/application/dto/order-item.dto';
 
 export interface CreateOrderInput {
   customerId: string;
-  items: OrdetItemType[];
+  items: OrderItemDTO[];
 }
 
 @injectable()

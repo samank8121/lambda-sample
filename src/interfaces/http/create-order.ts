@@ -12,7 +12,7 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
     const useCase = container.resolve(CreateOrderUseCase);
     const body = JSON.parse(event.body ?? "{}");
     const input = CreateOrderSchema.parse(body); 
-    // use validated input
+    
     const order = await useCase.execute(input);
 
     return {

@@ -1,4 +1,4 @@
-import { OrderItem, OrdetItemType } from "./order-item";
+import { OrderItem, CreateOrderItemInput } from "./order-item";
 
 export type OrderStatus = "pending" | "shipped";
 
@@ -14,7 +14,7 @@ export class Order {
 
   static create(
     customerId: string,
-    items: OrdetItemType[],
+    items: CreateOrderItemInput[],
   ): Order {
     const total = items.reduce(
       (sum, item) => sum + item.quantity * item.price,

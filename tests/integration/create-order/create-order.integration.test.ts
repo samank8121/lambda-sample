@@ -20,19 +20,19 @@ describe("Create Order Flow", () => {
 
   it("create order with valid input", async () => {
    
-    // 1. Call API
+    // Call API
     await createOrder({
       body: JSON.stringify({ customerId: "saman",  items: [{ productId: "prod-1", quantity: 2, price: 10 }] }),
     } as any, {} as any, {} as any);
 
-    // 2. Check DynamoDB
+    // Check DynamoDB
     const db = await dynamoClient.send(
       new ScanCommand({ TableName: TestOrdersTableId })
     );
 
     expect(db.Items?.length).toBe(1);
 
-    // 3. Check SQS (SNS → SQS worked)
+    // Check SQS (SNS → SQS worked)
     const messages = await sqsClient.send(
       new ReceiveMessageCommand({
         QueueUrl: process.env.QUEUE_URL!,

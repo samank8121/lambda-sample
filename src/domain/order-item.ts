@@ -1,4 +1,4 @@
-export type OrdetItemType = {  
+export type CreateOrderItemInput = {  
   productId: string;
   quantity: number;
   price: number;
