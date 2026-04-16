@@ -1,6 +1,6 @@
-This is server less application with AWS Lambda and API Gateway. It is a sample application to demonstrate how to use AWS Lambda, API Gateway, SQS, SNS and DynamoDB together. 
+This is server less application with AWS Lambda and API Gateway. It is a sample application to demonstrate how to use AWS Lambda, API Gateway, SQS, SNS and DynamoDB together with a combination of onion, hexagonal architecture. The application is designed to be scalable, maintainable and testable. It is also designed to be easy to deploy and to run locally using LocalStack.
 ## Architecture
-I used a combination of onion, hexagonal and clean architecture to design this application. The main idea is to separate the concerns and to make the application more maintainable and testable.
+I used a combination of onion, hexagonal architecture to design this application. The main idea is to separate the concerns and to make the application more maintainable and testable.
 <img src="readme-assets/lambda-sample-architecture.svg" height="400" width="800">
 The architecture of this application is as follows:
 1. The client sends a request to the API Gateway.
