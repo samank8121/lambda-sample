@@ -26,10 +26,11 @@ export class ApiLambda extends NodejsFunction {
       entry,
       handler: "handler",
       runtime: Runtime.NODEJS_22_X,
-      architecture: Architecture.ARM_64,
-      bundling: { minify: true, sourceMap: true },
+      architecture: Architecture.X86_64,
+      bundling: { minify: true, sourceMap: true, forceDockerBundling: false, },
       environment: {
         TABLE_NAME: table.tableName,
+        AWS_ENDPOINT_URL: "http://localhost.localstack.cloud:4566",        
         ...extraEnv,
       },
        memorySize: ctx.config.memorySize,

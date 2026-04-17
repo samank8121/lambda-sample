@@ -10,3 +10,4 @@ export const OrderTokens = {
 };
 export const EVENT_TOPIC_MAP = Symbol('EventTopicMap');
 export const DDB_DOCUMENT_CLIENT = Symbol("DynamoDBDocumentClient");
+export const SNS_CLIENT = Symbol("SNS_CLIENT");

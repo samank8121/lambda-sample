@@ -7,7 +7,7 @@ services:
     ports:
       - "4566:4566"
     environment:
-      - SERVICES=sns,sqs,dynamodb,lambda
+      - SERVICES=cloudformation,ssm,s3,iam,sts,logs,lambda,sns,sqs,dynamodb,apigateway
       - AWS_DEFAULT_REGION=us-east-1
       - LOCALSTACK_ACKNOWLEDGE_ACCOUNT_REQUIREMENT=1
       - DEBUG=1

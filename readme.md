@@ -27,6 +27,12 @@ $ npm run test:integration
 ```
 to test the application locally. This will run the integration tests against the LocalStack.
 
+LocalStack
+```bash 
+cdklocal bootstrap
+cdklocal deploy
+```
+This will deploy the application to the LocalStack. 
 ## Author Info
 [Saman Kefayatpour](https://www.linkedin.com/in/samankefayatpour/)
 

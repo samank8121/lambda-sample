@@ -1,12 +1,13 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { AttributeType, Billing, TableV2 } from "aws-cdk-lib/aws-dynamodb";
-import {
-  HttpApi,
-  HttpMethod,
-  CorsHttpMethod,
-} from "aws-cdk-lib/aws-apigatewayv2";
-import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
+// import {
+//   HttpApi,
+//   HttpMethod,
+//   CorsHttpMethod,
+// } from "aws-cdk-lib/aws-apigatewayv2";
+// import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import { ApiLambda, ApiLambdaProps } from "./constructs/api-lambda";
 import { ConfigPerStage, StageType } from "./config";
 import * as sns from "aws-cdk-lib/aws-sns";
@@ -124,28 +125,43 @@ export class MyAppStack extends cdk.Stack {
     // -------------------------
     // API Gateway
     // -------------------------
-    const api = new HttpApi(this, "OrdersApi", {
-      corsPreflight: {
-        allowOrigins: ["*"],
-        allowMethods: [CorsHttpMethod.ANY],
+    // const api = new HttpApi(this, "OrdersApi", {
+    //   corsPreflight: {
+    //     allowOrigins: ["*"],
+    //     allowMethods: [CorsHttpMethod.ANY],
+    //   },
+    // });    
+    // api.addRoutes({
+    //   path: "/orders",
+    //   methods: [HttpMethod.GET],
+    //   integration: new HttpLambdaIntegration("GetOrdersInt", getOrdersLambda),
+    // });
+
+    // api.addRoutes({
+    //   path: "/orders",
+    //   methods: [HttpMethod.POST],
+    //   integration: new HttpLambdaIntegration(
+    //     "CreateOrderInt",
+    //     createOrderLambda,
+    //   ),
+    // });
+    const api = new apigateway.RestApi(this, "OrdersApi", {
+      defaultCorsPreflightOptions: {
+        allowOrigins: apigateway.Cors.ALL_ORIGINS,
+        allowMethods: apigateway.Cors.ALL_METHODS,
       },
     });
 
-    api.addRoutes({
-      path: "/orders",
-      methods: [HttpMethod.GET],
-      integration: new HttpLambdaIntegration("GetOrdersInt", getOrdersLambda),
-    });
+    api.root
+      .resourceForPath("orders")
+      .addMethod("GET", new apigateway.LambdaIntegration(getOrdersLambda));
+    api.root
+      .resourceForPath("orders")
+      .addMethod("POST", new apigateway.LambdaIntegration(createOrderLambda));
 
-    api.addRoutes({
-      path: "/orders",
-      methods: [HttpMethod.POST],
-      integration: new HttpLambdaIntegration(
-        "CreateOrderInt",
-        createOrderLambda,
-      ),
+    //new cdk.CfnOutput(this, "ApiUrl", { value: api.url! });
+    new cdk.CfnOutput(this, "ApiUrl", {
+      value: api.url,
     });
-
-    new cdk.CfnOutput(this, "ApiUrl", { value: api.url! });
   }
 }

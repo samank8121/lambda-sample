@@ -1,4 +1,5 @@
-import { APIGatewayProxyHandlerV2 } from "aws-lambda";
+//import { APIGatewayProxyHandlerV2 } from "aws-lambda";
+import { APIGatewayProxyHandler } from "aws-lambda";
 import { getContainer } from "@/shared/container";
 import {
   CreateOrderUseCase,
@@ -6,7 +7,7 @@ import {
 import { z } from "zod";
 import CreateOrderSchema from "@/lib/schema/zod/create-order";
 
-export const handler: APIGatewayProxyHandlerV2 = async (event) => {
+export const handler: APIGatewayProxyHandler = async (event) => {
   try {
     const container = getContainer();
     const useCase = container.resolve(CreateOrderUseCase);
