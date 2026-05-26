@@ -28,8 +28,8 @@ export class EventLambda extends NodejsFunction {
       architecture: Architecture.X86_64,
       bundling: { minify: true, sourceMap: true, forceDockerBundling: false, },
       environment: {
-        AWS_ENDPOINT_URL: "http://localhost.localstack.cloud:4566",
-        ...extraEnv,        
+        ...(ctx.stage === "dev" && { AWS_ENDPOINT_URL: "http://localhost.localstack.cloud:4566" }),
+        ...extraEnv,
       },
       memorySize: ctx.config.memorySize,
       timeout: cdk.Duration.seconds(ctx.config.timeoutSec),

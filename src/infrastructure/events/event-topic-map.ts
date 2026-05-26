@@ -1,16 +1,19 @@
 import { DomainEvent } from "@/domain/events/domain-event";
-import { OrderCreatedEventType } from "@/shared/constants";
+import { AppConfig } from "@/shared/config";
+import { ORDER_CONFIG, OrderCreatedEventType } from "@/shared/constants";
+import { inject, injectable } from "tsyringe";
+
 
 export interface EventTopicMap {
   getTopicArn(event: DomainEvent): string;
 }
-
+@injectable()
 export class EnvEventTopicMap implements EventTopicMap {
   private map: Record<string, string>;
 
-  constructor() {
+  constructor(@inject(ORDER_CONFIG) private config: AppConfig) {
     this.map = {
-      [OrderCreatedEventType]: process.env.ORDER_CREATED_TOPIC_ARN!,
+      [OrderCreatedEventType]: this.config.orderTopicArn,
       // add more events here
     };
   }

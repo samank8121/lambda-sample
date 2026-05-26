@@ -1,4 +1,5 @@
-export type StageType = "dev" | "staging" | "prod";
+import { StageType } from "@/shared/config";
+
 export const ConfigPerStage: Record<
   StageType,
   { memorySize: number; timeoutSec: number }

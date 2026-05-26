@@ -13,12 +13,19 @@ import {
   waitUntilTableNotExists,
 } from "@aws-sdk/client-dynamodb";
 
-import { snsClient, sqsClient, dynamoClient } from "@/shared/aws-clients";
+import { createAwsClients } from "@/shared/aws-clients";
 import { AttributeType, BillingMode, KeyType, SqsProtocol } from "@/shared/aws-types";
 import {
   InventoryQueueId,
   OrderCreatedTopicId,
 } from "@/shared/constants";
+import { getStaticConfig } from "@/shared/config";
+
+
+
+export async function setupInfra() {
+  const config = getStaticConfig();
+  const { dynamoClient, snsClient, sqsClient } = createAwsClients(config.aws);
 
 const waiterConfig = {
   client: dynamoClient,
@@ -26,8 +33,6 @@ const waiterConfig = {
   minDelay: 0.5,
   maxDelay: 1,
 };
-
-export async function setupInfra() {
   // -------------------------
   // 🧹 CLEANUP (important)
   // -------------------------
@@ -35,10 +40,10 @@ export async function setupInfra() {
   // Delete DynamoDB table if exists
   try {
     await dynamoClient.send(
-      new DeleteTableCommand({ TableName: process.env.TABLE_NAME }),
+      new DeleteTableCommand({ TableName: config.ordersTable }),
     );
     await waitUntilTableNotExists(waiterConfig, {
-      TableName: process.env.TABLE_NAME,
+      TableName: config.ordersTable,
     });
   } catch (err: any) {
     if (err.name !== "ResourceNotFoundException") throw err;
@@ -85,7 +90,7 @@ export async function setupInfra() {
   
   await dynamoClient.send(
     new CreateTableCommand({
-      TableName: process.env.TABLE_NAME!,
+      TableName: config.ordersTable!,
       BillingMode: BillingMode.PAY_PER_REQUEST,
       AttributeDefinitions: [{ AttributeName: "id", AttributeType: AttributeType.STRING }],
       KeySchema: [{ AttributeName: "id", KeyType: KeyType.HASH }],
@@ -93,7 +98,7 @@ export async function setupInfra() {
   );
 
   await waitUntilTableExists(waiterConfig, {
-    TableName: process.env.TABLE_NAME!,
+    TableName: config.ordersTable!,
   });
 
   return {

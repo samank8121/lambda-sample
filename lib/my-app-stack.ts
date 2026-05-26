@@ -9,12 +9,17 @@ import { AttributeType, Billing, TableV2 } from "aws-cdk-lib/aws-dynamodb";
 // import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import { ApiLambda, ApiLambdaProps } from "./constructs/api-lambda";
-import { ConfigPerStage, StageType } from "./config";
+import { ConfigPerStage } from "./config";
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as sqs from "aws-cdk-lib/aws-sqs";
 import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
 import { EventLambda, EventLambdaProps } from "./constructs/event-lambda";
-import { InventoryQueueId, OrderCreatedTopicId, OrdersTableId } from "@/shared/constants";
+import {
+  InventoryQueueId,
+  OrderCreatedTopicId,
+  OrdersTableId,
+} from "@/shared/constants";
+import { StageType } from "@/shared/config";
 
 export interface AppContext {
   stage: StageType;
@@ -94,7 +99,7 @@ export class MyAppStack extends cdk.Stack {
       entry: "src/interfaces/events/inventory/handler.ts",
       queue: inventoryQueue,
       extraEnv: {
-        QUEUE_URL: inventoryQueue.queueUrl,
+        INVENTORY_QUEUE_URL: inventoryQueue.queueUrl,
       },
     });
 
@@ -109,6 +114,9 @@ export class MyAppStack extends cdk.Stack {
     const getOrdersLambda = factory.apiLambda("GetOrders", {
       entry: "src/interfaces/http/get-orders.ts",
       table: ordersTable,
+      extraEnv: {
+        ORDERS_TABLE: ordersTable.tableName,
+      },
     });
 
     const createOrderLambda = factory.apiLambda("CreateOrder", {
@@ -116,6 +124,7 @@ export class MyAppStack extends cdk.Stack {
       table: ordersTable,
       extraEnv: {
         ORDER_CREATED_TOPIC_ARN: topic.topicArn,
+        ORDERS_TABLE: ordersTable.tableName,
       },
     });
 
@@ -130,7 +139,7 @@ export class MyAppStack extends cdk.Stack {
     //     allowOrigins: ["*"],
     //     allowMethods: [CorsHttpMethod.ANY],
     //   },
-    // });    
+    // });
     // api.addRoutes({
     //   path: "/orders",
     //   methods: [HttpMethod.GET],
